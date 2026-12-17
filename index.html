@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conhecendo meus padrões</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#FAF6F3;color:#1A2E4A;font:16px Calibri,Arial,sans-serif}main{max-width:700px;margin:auto;padding:24px}h1,h2{font-family:Georgia;font-weight:normal}h1{text-align:center}header{position:sticky;top:0;background:white;padding:14px;z-index:2}progress{width:100%;accent-color:#B8922A}section,article{background:white;border-radius:14px;padding:20px;margin:16px 0}label{display:block;margin:12px 0}textarea,input,select{font:inherit;max-width:100%;padding:10px;border:1px solid #c9bda9;border-radius:8px}textarea{width:100%;min-height:75px}button{background:#1A2E4A;color:white;border:0;border-radius:24px;padding:12px 20px;margin:5px;cursor:pointer;font:inherit}small{color:#666}fieldset{border:0;border-bottom:1px solid #e5e0da;padding:12px 0}legend{font-weight:bold} .choices{display:flex;flex-wrap:wrap;gap:5px}.choices label{border:1px solid #B8922A;border-radius:8px;padding:8px;flex:1;min-width:85px;font-size:13px}.bar{background:#e5e0da;height:12px;border-radius:8px}.fill{background:#B8922A;height:100%;border-radius:8px}footer{text-align:center;color:#777;padding:20px}@media print{button,header,.noPrint{display:none}body{background:white}section{break-inside:avoid}}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header>
+<span id="status">
+</span>
+<progress id="progress">
+</progress>
+</header>
+<main>
+<h1>Conhecendo meus padrões</h1>
+<p style="text-align:center;color:#96751d">DESTRAVA MENTE • MAPA 02</p>
+<section id="intro">
+<p>Considere os últimos 30 dias nas perguntas de frequência. Não há respostas certas. Você pode deixar perguntas sem resposta.</p>
+<small>Questionário autoral exploratório, não validado. Não é teste psicológico nem serviço de emergência. Não informe nomes ou documentos. Nesta versão de teste, use somente dados fictícios.</small>
+<label>Código do participante <input id="code" placeholder="Ex.: DEMO01">
+</label>
+</section>
+<section id="quiz">
+<h2 id="stage">
+</h2>
+<div id="questions">
+</div>
+<button id="back" type="button">Voltar</button>
+<button id="nextButton" type="button">Próximo</button>
+</section>
+<section id="finish" hidden>
+<div style="text-align:center"><div style="font-size:48px;color:#B8922A" aria-hidden="true">✓</div><h2 tabindex="-1" id="doneTitle">Questionário concluído!</h2><p>Obrigada por dedicar este tempo a compreender seu funcionamento.</p><p>Suas respostas estão prontas para exportação. Ainda não foram enviadas à psicóloga.</p><p id="exportStatus" role="status" aria-live="polite"></p><button id="saveButton" type="button">Baixar respostas</button><button id="reviewButton" type="button">Revisar respostas</button></div>
+</section>
+</main>
+<footer>Lívia Melo | Destrava Mente • Protótipo clínico 2.0</footer>
+<noscript>
+<p style="padding:20px">Este mapa precisa de JavaScript. Abra em um navegador, não na prévia de arquivos.</p>
+</noscript>
+<script>const blocks=[["Enfrentamento", "freq", ["Procuro apoio quando preciso.", "Divido problemas em etapas.", "Evito situações que me preocupam.", "Adio decisões por medo de errar.", "Consigo rever minhas estratégias."]], ["Padrões pessoais", "freq", ["Exijo de mim um desempenho impecável.", "Tenho dificuldade de estabelecer limites.", "Meço meu valor pela produtividade.", "Busco aprovação antes de decidir.", "Tenho dificuldade de delegar."]], ["Recursos pessoais", "freq", ["Reconheço minhas conquistas.", "Consigo pedir ajuda.", "Retomo atividades após contratempos.", "Reservo tempo para descanso.", "Consigo agir de acordo com meus valores."]], ["Direção e valores", "open", ["Quais atividades lhe dão energia?", "O que considera importante preservar na vida?", "Quais situações gostaria de mudar?", "Que escolhas profissionais estão em aberto?", "Qual pequeno passo seria possível nesta semana?"]]];const map=2;let step=0;const answers={};const $=id=>document.getElementById(id);function render(){let [title,type,qs]=blocks[step];$('stage').textContent=title;$('status').textContent=`Etapa ${step+1} de ${blocks.length}`;$('progress').value=Object.keys(answers).length;$('progress').max=blocks.reduce((n,b)=>n+b[2].length,0);$('questions').replaceChildren();qs.forEach((q,i)=>{let key=step+'_'+i;let f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=q;f.append(l);if(type==='open'){let t=document.createElement('textarea');t.value=answers[key]??'';t.oninput=()=>{if(t.value.trim())answers[key]=t.value;else delete answers[key];update()};f.append(t)}else{let d=document.createElement('div');d.className='choices';['Nunca','Raramente','Às vezes','Frequentemente','Quase sempre','Não se aplica / prefiro não responder'].forEach((s,j)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=key;r.checked=answers[key]===j;r.onchange=()=>{answers[key]=j;update()};l.append(r,document.createTextNode(s));d.append(l)});f.append(d)}$('questions').append(f)});$('back').disabled=step===0;$('nextButton').textContent=step===blocks.length-1?'Finalizar':'Próximo';update()}function update(){$('progress').value=Object.keys(answers).length}function advanceStep(){if(step<blocks.length-1){step++;render();scrollTo(0,0)}else{if(!$('code').value.trim()){alert('Informe o código do participante no início do mapa.');$('code').focus();return} $('intro').hidden=true;$('quiz').hidden=true;$('finish').hidden=false;$('status').textContent='Questionário concluído';$('progress').value=$('progress').max;$('doneTitle').focus();window.scrollTo(0,0)}}function save(){let id=$('code').value.trim();if(!id){alert('Informe o código fornecido pela profissional.');return}let data={version:1,map,id,blocks,answers};let u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='mapa-'+map+'.json';document.body.appendChild(a);a.click();a.remove();$('exportStatus').textContent='Download solicitado. Confira o arquivo na pasta Downloads do dispositivo. Nenhuma resposta foi enviada automaticamente.';setTimeout(()=>URL.revokeObjectURL(u),60000)}$('nextButton').addEventListener('click',advanceStep);$('back').addEventListener('click',()=>{if(step>0){step--;$('finish').hidden=true;render();window.scrollTo(0,0)}});$('saveButton').addEventListener('click',save);$('reviewButton').addEventListener('click',()=>{$('finish').hidden=true;$('intro').hidden=false;$('quiz').hidden=false;$('exportStatus').textContent='';render();window.scrollTo(0,0)});render();</script>
+</body>
+</html>
